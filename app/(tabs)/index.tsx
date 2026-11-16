@@ -386,15 +386,30 @@ export default function HomeScreen() {
             <TouchableOpacity onPress={() => router.push('/dev-check')}>
               <Text style={[styles.histLink, { marginTop: spacing.md }]}>체크리스트 전체 보기 →</Text>
             </TouchableOpacity>
-            <TouchableOpacity onPress={() => router.push('/play-ideas')}>
-              <Text style={[styles.histLink, { marginTop: spacing.sm }]}>월령별 놀이 보기 →</Text>
-            </TouchableOpacity>
-            <TouchableOpacity onPress={() => router.push('/peer-stats')}>
-              <Text style={[styles.histLink, { marginTop: spacing.sm }]}>또래 친구들은 이번 주에 →</Text>
-            </TouchableOpacity>
-            <TouchableOpacity onPress={() => router.push('/sleep-guide')}>
-              <Text style={[styles.histLink, { marginTop: spacing.sm }]}>월령별 수면 가이드 보기 →</Text>
-            </TouchableOpacity>
+          </View>
+
+          <View style={styles.card}>
+            <Text style={styles.eyebrow}>둘러보기</Text>
+            <View style={styles.exploreRow}>
+              <TouchableOpacity style={styles.exploreTile} onPress={() => router.push('/play-ideas')}>
+                <View style={[styles.exploreIconDot, { backgroundColor: colors.peach }]}>
+                  <Icon name="play" size={18} color={colors.accentInk} />
+                </View>
+                <Text style={styles.exploreLabel}>월령별 놀이</Text>
+              </TouchableOpacity>
+              <TouchableOpacity style={styles.exploreTile} onPress={() => router.push('/peer-stats')}>
+                <View style={[styles.exploreIconDot, { backgroundColor: colors.mint }]}>
+                  <Icon name="person" size={18} color={colors.mintDeep} />
+                </View>
+                <Text style={styles.exploreLabel}>또래 통계</Text>
+              </TouchableOpacity>
+              <TouchableOpacity style={styles.exploreTile} onPress={() => router.push('/sleep-guide')}>
+                <View style={[styles.exploreIconDot, { backgroundColor: colors.sky }]}>
+                  <Icon name="sleep" size={18} color={colors.skyDeep} />
+                </View>
+                <Text style={styles.exploreLabel}>수면 가이드</Text>
+              </TouchableOpacity>
+            </View>
           </View>
 
           <View style={styles.card}>
@@ -634,6 +649,10 @@ function createStyles(colors: ColorPalette) {
     statusIcon: { width: 40, height: 40, borderRadius: 12, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },
     statusText: { fontWeight: '800', fontSize: 16.5, color: colors.ink, flex: 1, lineHeight: 22 },
     cardHint: { fontSize: 11.5, fontWeight: '700', color: colors.inkFaint, marginTop: 14, marginBottom: 8 },
+    exploreRow: { flexDirection: 'row', justifyContent: 'space-between', gap: 10 },
+    exploreTile: { flex: 1, alignItems: 'center', gap: 7 },
+    exploreIconDot: { width: 46, height: 46, borderRadius: 23, alignItems: 'center', justifyContent: 'center' },
+    exploreLabel: { fontSize: 12, fontWeight: '700', color: colors.ink, textAlign: 'center' },
     todayGrid: { flexDirection: 'row', gap: 10 },
     todayTile: { flex: 1, backgroundColor: colors.peach, borderRadius: 14, padding: 10, minHeight: 70, justifyContent: 'center' },
     todayTileEmpty: { alignItems: 'center', justifyContent: 'center', backgroundColor: colors.bg, borderWidth: 1.5, borderColor: colors.line, borderStyle: 'dashed' },
