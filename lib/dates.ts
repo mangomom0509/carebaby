@@ -30,9 +30,13 @@ export function ageDays(birth: Date, today: Date): number {
   return Math.floor((today.getTime() - birth.getTime()) / 86400000);
 }
 
+// Adds calendar months, clamping to the target month's last day instead of
+// overflowing into the month after (e.g. Jan 31 + 1 month -> Feb 28, not Mar 3).
 export function addMonths(d: Date, months: number): Date {
-  const result = new Date(d.getFullYear(), d.getMonth() + months, d.getDate());
-  return result;
+  const firstOfTarget = new Date(d.getFullYear(), d.getMonth() + months, 1);
+  const daysInTarget = new Date(firstOfTarget.getFullYear(), firstOfTarget.getMonth() + 1, 0).getDate();
+  firstOfTarget.setDate(Math.min(d.getDate(), daysInTarget));
+  return firstOfTarget;
 }
 
 // ISO 8601 week string, e.g. "2026-W43". Week starts Monday; week 1 is the

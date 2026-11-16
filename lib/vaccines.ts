@@ -2,6 +2,8 @@
 // schedule. Ages are anchor points, not strict rules — always confirm the exact
 // timing with a pediatrician. `id` values are stored in the `vaccine_doses`
 // table's `vaccine_id` column when a dose is marked done.
+import { addMonths } from './dates';
+
 export interface VaccineDoseRef {
   id: string;
   vaccineName: string;
@@ -50,8 +52,7 @@ export const VACCINE_DOSES: VaccineDoseRef[] = [
 ];
 
 export function vaccineDueDate(birth: Date, dose: VaccineDoseRef): Date {
-  const d = new Date(birth.getFullYear(), birth.getMonth() + dose.minAgeMonths, birth.getDate());
-  return d;
+  return addMonths(birth, dose.minAgeMonths);
 }
 
 export interface NextVisit {

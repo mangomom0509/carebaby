@@ -1,6 +1,8 @@
 // Korean national infant/child health checkup program (영유아 건강검진) reference
 // schedule. Ages are anchor points for a recommended window, not exact
 // deadlines — always confirm with a pediatrician / 국민건강보험공단 안내.
+import { addMonths } from './dates';
+
 export type CheckupKind = '건강검진' | '구강검진';
 
 export interface CheckupRef {
@@ -25,5 +27,5 @@ export const CHECKUPS: CheckupRef[] = [
 ];
 
 export function checkupDueDate(birth: Date, checkup: CheckupRef): Date {
-  return new Date(birth.getFullYear(), birth.getMonth() + checkup.ageMonths, birth.getDate());
+  return addMonths(birth, checkup.ageMonths);
 }

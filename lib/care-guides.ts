@@ -1,16 +1,9 @@
+import { bandForAgeMonths, sleepGuideForBand } from './sleep-guide';
+
 interface GuideEntry {
   max: number;
   text: string;
 }
-
-const SLEEP_GUIDE: GuideEntry[] = [
-  { max: 3, text: '하루 14~17시간, 낮잠 3~5회로 나뉘어요. 아직 밤낮 구분이 뚜렷하지 않을 수 있어요.' },
-  { max: 6, text: '하루 12~15시간, 낮잠 2~3회가 흔해요. 밤잠이 조금씩 길어지는 시기예요.' },
-  { max: 12, text: '하루 11~14시간, 낮잠 2회(오전·오후)로 자리잡는 시기예요.' },
-  { max: 24, text: '하루 11~14시간, 낮잠이 1회로 줄어드는 아이도 있어요.' },
-  { max: 36, text: '하루 10~13시간, 낮잠 1회 또는 생략하는 아이도 있어요.' },
-  { max: 9999, text: '하루 10~13시간, 밤잠 위주로 자리잡는 시기예요.' },
-];
 
 const DIET_GUIDE: GuideEntry[] = [
   { max: 5, text: '모유·분유만으로 충분한 시기예요. 이유식은 보통 만 4~6개월부터 시작을 고려해요.' },
@@ -28,8 +21,12 @@ function getGuide(list: GuideEntry[], months: number): string {
   return list[list.length - 1].text;
 }
 
+// Delegates to lib/sleep-guide.ts (the dedicated 월령별 수면 가이드 screen's data)
+// so the two don't quietly drift out of sync with each other.
 export function getSleepGuide(months: number): string {
-  return getGuide(SLEEP_GUIDE, months);
+  const guide = sleepGuideForBand(bandForAgeMonths(months));
+  if (!guide) return '';
+  return `하루 총 ${guide.totalSleepHours}, ${guide.napInfo}.`;
 }
 
 export function getDietGuide(months: number): string {
