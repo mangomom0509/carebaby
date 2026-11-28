@@ -429,9 +429,9 @@ export default function HomeScreen() {
 
           <View style={styles.card}>
             <Text style={styles.eyebrow}>둘러보기</Text>
-            <TouchableOpacity style={[styles.exploreRow2, { backgroundColor: colors.peach }]} onPress={() => router.push('/play-ideas')}>
-              <View style={[styles.exploreIconDot2, { backgroundColor: colors.card }]}>
-                <Icon name="play" size={17} color={colors.accentInk} />
+            <TouchableOpacity style={styles.exploreRow2} onPress={() => router.push('/play-ideas')}>
+              <View style={styles.exploreIconDot2}>
+                <Icon name="play" size={16} color={colors.accentInk} />
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={styles.exploreTitle}>월령별 놀이</Text>
@@ -439,31 +439,31 @@ export default function HomeScreen() {
                   {todaysPlay ? `오늘의 추천: ${todaysPlay.name}` : '지금 월령에 맞는 놀이를 확인해보세요'}
                 </Text>
               </View>
-              <Icon name="chevR" size={16} color={colors.accentInk} />
+              <Icon name="chevR" size={14} color={colors.inkFaint} />
             </TouchableOpacity>
-            <TouchableOpacity style={[styles.exploreRow2, { backgroundColor: colors.mint, marginTop: spacing.sm }]} onPress={() => router.push('/peer-stats')}>
-              <View style={[styles.exploreIconDot2, { backgroundColor: colors.card }]}>
-                <Icon name="person" size={17} color={colors.mintDeep} />
+            <TouchableOpacity style={[styles.exploreRow2, styles.exploreRowDivider]} onPress={() => router.push('/peer-stats')}>
+              <View style={styles.exploreIconDot2}>
+                <Icon name="person" size={16} color={colors.accentInk} />
               </View>
               <View style={{ flex: 1 }}>
-                <Text style={[styles.exploreTitle, { color: colors.mintDeep }]}>또래 통계</Text>
-                <Text style={[styles.exploreBody, { color: colors.mintDeep }]} numberOfLines={1}>
+                <Text style={styles.exploreTitle}>또래 통계</Text>
+                <Text style={styles.exploreBody} numberOfLines={1}>
                   {peerTeaser}
                 </Text>
               </View>
-              <Icon name="chevR" size={16} color={colors.mintDeep} />
+              <Icon name="chevR" size={14} color={colors.inkFaint} />
             </TouchableOpacity>
-            <TouchableOpacity style={[styles.exploreRow2, { backgroundColor: colors.sky, marginTop: spacing.sm }]} onPress={() => router.push('/sleep-guide')}>
-              <View style={[styles.exploreIconDot2, { backgroundColor: colors.card }]}>
-                <Icon name="sleep" size={17} color={colors.skyDeep} />
+            <TouchableOpacity style={[styles.exploreRow2, styles.exploreRowDivider]} onPress={() => router.push('/sleep-guide')}>
+              <View style={styles.exploreIconDot2}>
+                <Icon name="sleep" size={16} color={colors.accentInk} />
               </View>
               <View style={{ flex: 1 }}>
-                <Text style={[styles.exploreTitle, { color: colors.skyDeep }]}>수면 가이드</Text>
-                <Text style={[styles.exploreBody, { color: colors.skyDeep }]} numberOfLines={1}>
+                <Text style={styles.exploreTitle}>수면 가이드</Text>
+                <Text style={styles.exploreBody} numberOfLines={1}>
                   {sleepTeaser}
                 </Text>
               </View>
-              <Icon name="chevR" size={16} color={colors.skyDeep} />
+              <Icon name="chevR" size={14} color={colors.inkFaint} />
             </TouchableOpacity>
           </View>
 
@@ -704,10 +704,11 @@ function createStyles(colors: ColorPalette) {
     statusIcon: { width: 40, height: 40, borderRadius: 12, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },
     statusText: { fontWeight: '800', fontSize: 16.5, color: colors.ink, flex: 1, lineHeight: 22 },
     cardHint: { fontSize: 11.5, fontWeight: '700', color: colors.inkFaint, marginTop: 14, marginBottom: 8 },
-    exploreRow2: { flexDirection: 'row', alignItems: 'center', gap: 11, borderRadius: radius.md, padding: 11 },
-    exploreIconDot2: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
-    exploreTitle: { fontSize: 12.5, fontWeight: '800', color: colors.accentInk },
-    exploreBody: { fontSize: 11.5, color: colors.accentInk, marginTop: 2 },
+    exploreRow2: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12 },
+    exploreRowDivider: { borderTopWidth: 1, borderTopColor: colors.line },
+    exploreIconDot2: { width: 36, height: 36, borderRadius: 12, backgroundColor: colors.peach, alignItems: 'center', justifyContent: 'center' },
+    exploreTitle: { fontSize: 13, fontWeight: '700', color: colors.ink },
+    exploreBody: { fontSize: 11.5, color: colors.inkSoft, marginTop: 2 },
     todayGrid: { flexDirection: 'row', gap: 10 },
     todayTile: { flex: 1, backgroundColor: colors.peach, borderRadius: 14, padding: 10, minHeight: 70, justifyContent: 'center' },
     todayTileEmpty: { alignItems: 'center', justifyContent: 'center', backgroundColor: colors.bg, borderWidth: 1.5, borderColor: colors.line, borderStyle: 'dashed' },
