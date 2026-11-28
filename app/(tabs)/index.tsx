@@ -10,13 +10,18 @@ import { listRecordsForDate } from '../../lib/api/records';
 import { listGrowthRecords } from '../../lib/api/growth';
 import { listTodos, addTodo, deleteTodo, setTodoDone } from '../../lib/api/todos';
 import { getDailyNote, saveDailyNote, setDailyNoteAck } from '../../lib/api/daily-notes';
-import { ageDays, ageMonths, dPlus, parseISO, toISO, todayStart } from '../../lib/dates';
+import { ageDays, ageMonths, dPlus, isoWeekString, parseISO, toISO, todayStart } from '../../lib/dates';
 import { computeCurrentStatus, nextByKind, scheduleItemKind, toMin, type CurrentStatus } from '../../lib/schedule-status';
 import { nextPendingVisit } from '../../lib/vaccines';
 import { syncScheduleNotifications, syncVaccineNotification } from '../../lib/notifications';
 import { weightPercentile } from '../../lib/growth-standards';
 import { DEV_MILESTONES } from '../../lib/dev-milestones';
 import { listDoneDevChecks } from '../../lib/api/dev-checks';
+import { fetchPeerPlayStats } from '../../lib/api/peer-stats';
+import { getPeerStatsConsent } from '../../lib/peer-consent';
+import { topDomains } from '../../lib/peer-stats';
+import { bandForAgeMonths, playsForBand } from '../../lib/play-ideas';
+import { getSleepGuide } from '../../lib/care-guides';
 import { Icon } from '../../lib/icons';
 import { useTheme } from '../../lib/theme-context';
 import { radius, spacing, type ColorPalette } from '../../lib/theme';
@@ -81,6 +86,7 @@ export default function HomeScreen() {
   const [noteAuthor, setNoteAuthor] = useState(NOTE_AUTHORS[0]);
   const [savingNote, setSavingNote] = useState(false);
   const [newTodoLabel, setNewTodoLabel] = useState('');
+  const [peerTeaser, setPeerTeaser] = useState('또래 친구들이 이번 주에 어떤 놀이를 하는지 확인해보세요');
 
   const load = useCallback(async () => {
     if (!child || !family) return;
@@ -142,6 +148,33 @@ export default function HomeScreen() {
     syncVaccineNotification(child.name, visit);
   }, [child, template, doneVaccineIds]);
 
+  useFocusEffect(
+    useCallback(() => {
+      if (!child) return;
+      let cancelled = false;
+      (async () => {
+        const consented = await getPeerStatsConsent(child.id);
+        if (!consented) {
+          if (!cancelled) setPeerTeaser('또래 친구들이 이번 주에 어떤 놀이를 하는지 확인해보세요');
+          return;
+        }
+        const band = bandForAgeMonths(ageMonths(parseISO(child.birth), todayStart()));
+        const week = isoWeekString(todayStart());
+        const result = await fetchPeerPlayStats(band, week);
+        if (cancelled) return;
+        if (result.domainCounts && Object.keys(result.domainCounts).length > 0) {
+          const top = topDomains(result.domainCounts, 2);
+          setPeerTeaser(`또래들은 이번 주에 ${top.map((d) => `${d} 놀이`).join('와 ')}를 많이 했어요`);
+        } else {
+          setPeerTeaser('아직 또래 기록이 모이는 중이에요');
+        }
+      })();
+      return () => {
+        cancelled = true;
+      };
+    }, [child]),
+  );
+
   const toggleTodo = async (todo: Todo) => {
     await setTodoDone(todo.id, !todo.done);
     await load();
@@ -197,6 +230,12 @@ export default function HomeScreen() {
   const nextSleep = nextByKind(template, logs, 'sleep', nowMin);
   const hasMealItem = template.some((t) => scheduleItemKind(t.label) === 'meal');
   const hasSleepItem = template.some((t) => scheduleItemKind(t.label) === 'sleep');
+
+  const playBand = bandForAgeMonths(months);
+  const bandPlays = playsForBand(playBand);
+  const dayOfYear = Math.floor((today.getTime() - new Date(today.getFullYear(), 0, 0).getTime()) / 86400000);
+  const todaysPlay = bandPlays.length ? bandPlays[dayOfYear % bandPlays.length] : null;
+  const sleepTeaser = getSleepGuide(months);
 
   const todayTemps = records.filter((r) => r.type === 'temp').sort((a, b) => a.time.localeCompare(b.time));
   const lastTemp = todayTemps[todayTemps.length - 1];
@@ -390,26 +429,42 @@ export default function HomeScreen() {
 
           <View style={styles.card}>
             <Text style={styles.eyebrow}>둘러보기</Text>
-            <View style={styles.exploreRow}>
-              <TouchableOpacity style={styles.exploreTile} onPress={() => router.push('/play-ideas')}>
-                <View style={[styles.exploreIconDot, { backgroundColor: colors.peach }]}>
-                  <Icon name="play" size={18} color={colors.accentInk} />
-                </View>
-                <Text style={styles.exploreLabel}>월령별 놀이</Text>
-              </TouchableOpacity>
-              <TouchableOpacity style={styles.exploreTile} onPress={() => router.push('/peer-stats')}>
-                <View style={[styles.exploreIconDot, { backgroundColor: colors.mint }]}>
-                  <Icon name="person" size={18} color={colors.mintDeep} />
-                </View>
-                <Text style={styles.exploreLabel}>또래 통계</Text>
-              </TouchableOpacity>
-              <TouchableOpacity style={styles.exploreTile} onPress={() => router.push('/sleep-guide')}>
-                <View style={[styles.exploreIconDot, { backgroundColor: colors.sky }]}>
-                  <Icon name="sleep" size={18} color={colors.skyDeep} />
-                </View>
-                <Text style={styles.exploreLabel}>수면 가이드</Text>
-              </TouchableOpacity>
-            </View>
+            <TouchableOpacity style={[styles.exploreRow2, { backgroundColor: colors.peach }]} onPress={() => router.push('/play-ideas')}>
+              <View style={[styles.exploreIconDot2, { backgroundColor: colors.card }]}>
+                <Icon name="play" size={17} color={colors.accentInk} />
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.exploreTitle}>월령별 놀이</Text>
+                <Text style={styles.exploreBody} numberOfLines={1}>
+                  {todaysPlay ? `오늘의 추천: ${todaysPlay.name}` : '지금 월령에 맞는 놀이를 확인해보세요'}
+                </Text>
+              </View>
+              <Icon name="chevR" size={16} color={colors.accentInk} />
+            </TouchableOpacity>
+            <TouchableOpacity style={[styles.exploreRow2, { backgroundColor: colors.mint, marginTop: spacing.sm }]} onPress={() => router.push('/peer-stats')}>
+              <View style={[styles.exploreIconDot2, { backgroundColor: colors.card }]}>
+                <Icon name="person" size={17} color={colors.mintDeep} />
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={[styles.exploreTitle, { color: colors.mintDeep }]}>또래 통계</Text>
+                <Text style={[styles.exploreBody, { color: colors.mintDeep }]} numberOfLines={1}>
+                  {peerTeaser}
+                </Text>
+              </View>
+              <Icon name="chevR" size={16} color={colors.mintDeep} />
+            </TouchableOpacity>
+            <TouchableOpacity style={[styles.exploreRow2, { backgroundColor: colors.sky, marginTop: spacing.sm }]} onPress={() => router.push('/sleep-guide')}>
+              <View style={[styles.exploreIconDot2, { backgroundColor: colors.card }]}>
+                <Icon name="sleep" size={17} color={colors.skyDeep} />
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={[styles.exploreTitle, { color: colors.skyDeep }]}>수면 가이드</Text>
+                <Text style={[styles.exploreBody, { color: colors.skyDeep }]} numberOfLines={1}>
+                  {sleepTeaser}
+                </Text>
+              </View>
+              <Icon name="chevR" size={16} color={colors.skyDeep} />
+            </TouchableOpacity>
           </View>
 
           <View style={styles.card}>
@@ -649,10 +704,10 @@ function createStyles(colors: ColorPalette) {
     statusIcon: { width: 40, height: 40, borderRadius: 12, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },
     statusText: { fontWeight: '800', fontSize: 16.5, color: colors.ink, flex: 1, lineHeight: 22 },
     cardHint: { fontSize: 11.5, fontWeight: '700', color: colors.inkFaint, marginTop: 14, marginBottom: 8 },
-    exploreRow: { flexDirection: 'row', justifyContent: 'space-between', gap: 10 },
-    exploreTile: { flex: 1, alignItems: 'center', gap: 7 },
-    exploreIconDot: { width: 46, height: 46, borderRadius: 23, alignItems: 'center', justifyContent: 'center' },
-    exploreLabel: { fontSize: 12, fontWeight: '700', color: colors.ink, textAlign: 'center' },
+    exploreRow2: { flexDirection: 'row', alignItems: 'center', gap: 11, borderRadius: radius.md, padding: 11 },
+    exploreIconDot2: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
+    exploreTitle: { fontSize: 12.5, fontWeight: '800', color: colors.accentInk },
+    exploreBody: { fontSize: 11.5, color: colors.accentInk, marginTop: 2 },
     todayGrid: { flexDirection: 'row', gap: 10 },
     todayTile: { flex: 1, backgroundColor: colors.peach, borderRadius: 14, padding: 10, minHeight: 70, justifyContent: 'center' },
     todayTileEmpty: { alignItems: 'center', justifyContent: 'center', backgroundColor: colors.bg, borderWidth: 1.5, borderColor: colors.line, borderStyle: 'dashed' },
